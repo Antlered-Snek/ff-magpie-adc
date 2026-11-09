@@ -41,34 +41,63 @@ uint16_t raw_to_millivolts(uint16_t raw, uint8_t r2_kohm) {
 
 // Serial Communication Functions
 void send_byte(uint8_t b) {
-  // Start bit (LOW)
-  writeLOW(SEND_PIN);
-  _delay_us(BIT_DELAY);
+	// Start bit (LOW)
+	writeLOW(SEND_PIN);
+	_delay_us(BIT_DELAY);
 
-  // 8 Data bits (LSB first)
-  for (int i = 0; i < 8; i++) {
-    if (b & (1 << i))	{ writeHIGH(SEND_PIN); }
-    else 				{ writeLOW(SEND_PIN);  }
-    _delay_us(BIT_DELAY);
-  }
+	// 8 Data bits (LSB first)
+	// for (int i = 0; i < 8; i++) {
+	// 	if (b & (1 << i))	{ writeHIGH(SEND_PIN); }
+	// 	else 				{ writeLOW(SEND_PIN);  }
+	// 	_delay_us(BIT_DELAY);
+	// }
+	// for (uint8_t i = 0; i < 8; i++) {
+    //     if (b & 1) { 
+    //         writeHIGH(SEND_PIN); 
+    //     } else { 
+    //         writeLOW(SEND_PIN);  
+    //     }
+    //     _delay_us(BIT_DELAY);
+    //     b >>= 1; // Shift right to bring the next bit into position 0
+    // }
+	for (uint8_t chunk = 0; chunk < 2; chunk++) {
+        if (b & 1) { writeHIGH(SEND_PIN); } else { writeLOW(SEND_PIN); }
+        _delay_us(BIT_DELAY);
+        b >>= 1;
 
-  // Stop bit (HIGH)
-  writeHIGH(SEND_PIN);
-  _delay_us(BIT_DELAY);
+        if (b & 1) { writeHIGH(SEND_PIN); } else { writeLOW(SEND_PIN); }
+        _delay_us(BIT_DELAY);
+        b >>= 1;
+
+        if (b & 1) { writeHIGH(SEND_PIN); } else { writeLOW(SEND_PIN); }
+        _delay_us(BIT_DELAY);
+        b >>= 1;
+
+        if (b & 1) { writeHIGH(SEND_PIN); } else { writeLOW(SEND_PIN); }
+        _delay_us(BIT_DELAY);
+        b >>= 1;
+    }
+	
+
+	// Stop bit (HIGH)
+	writeHIGH(SEND_PIN);
+	_delay_us(BIT_DELAY);
 }
 
 void send_battery_voltage(int16_t cell1, int16_t cell2) {
-  // Send sync header
-  send_byte(0xAA);
-  send_byte(0x55);
+	cli();	// Disable interrupts
+	// Send sync header
+	send_byte(0xAA);
+	send_byte(0x55);
 
-  // Send Cell 1 (split into 2 bytes)
-  send_byte(cell1 & 0xFF);          // Low byte
-  send_byte((cell1 >> 8) & 0xFF);   // High byte
+	// Send Cell 1 (split into 2 bytes)
+	send_byte(cell1 & 0xFF);          // Low byte
+	send_byte((cell1 >> 8) & 0xFF);   // High byte
 
-  // Send Cell 2 (split into 2 bytes)
-  send_byte(cell2 & 0xFF);          // Low byte
-  send_byte((cell2 >> 8) & 0xFF);   // High byte
+	// Send Cell 2 (split into 2 bytes)
+	send_byte(cell2 & 0xFF);          // Low byte
+	send_byte((cell2 >> 8) & 0xFF);   // High byte
+	sei();	// Re-enable interrupts
 }
 
 
