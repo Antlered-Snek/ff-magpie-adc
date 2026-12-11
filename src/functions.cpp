@@ -23,19 +23,8 @@ uint16_t adc_read(uint8_t channel) {
 
 
 // Battery Functions
-uint16_t raw_to_millivolts(uint16_t raw, uint8_t r2_kohm) {
-	// #define ADC_MULTIPLIER  	3300 / 1023;
-	// #define BATT_2S_MULTIPLIER	(47000 + 100000) / 47000  * ADC_MULTIPLIER;
-	// #define BATT_1S_MULTIPLIER	(47000 + 100000) / 100000 * ADC_MULTIPLIER;
-	const uint32_t vcc_mv = 3300;
-	const uint32_t raw_max = 1023;
-	constexpr uint32_t total_resistance_kohm = (100 + 47);
-
-	uint32_t numerator		= static_cast<uint32_t>(raw) * vcc_mv * total_resistance_kohm;
-	uint32_t denominator	= static_cast<uint32_t>(r2_kohm) * raw_max;
-	
-	uint32_t final_value_mv = (numerator + denominator/2) / (denominator);
-	return final_value_mv;	// Rounded to the nearest integer from (A/B + 0.5)
+uint16_t raw_to_millivolts(uint16_t raw, uint16_t mv_per_count_x1024) {
+	return (static_cast<uint32_t>(raw) * mv_per_count_x1024 + 512) >> 10;
 }
 
 
@@ -99,6 +88,4 @@ void send_battery_voltage(int16_t cell1, int16_t cell2) {
 	send_byte((cell2 >> 8) & 0xFF);   // High byte
 	sei();	// Re-enable interrupts
 }
-
-
 

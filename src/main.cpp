@@ -48,8 +48,8 @@ int main() {
 		raw2 = raw2_readings.update_filter(raw2);
 		
 		// Calculate Voltage from raw values
-		batt_volts.cell1_mv = raw_to_millivolts(raw1, 100);
-		batt_volts.cell2_mv = raw_to_millivolts(raw2, 47) - batt_volts.cell1_mv;
+		batt_volts.cell1_mv = raw_to_millivolts(raw1, CELL1_MV_PER_COUNT_X1024);
+		batt_volts.cell2_mv = raw_to_millivolts(raw2, PACK_MV_PER_COUNT_X1024) - batt_volts.cell1_mv;
 		
 		// Atomically consume the send request so a timer interrupt cannot be
 		// overwritten while the serial packet is being sent.
@@ -61,15 +61,7 @@ int main() {
 
 		// Send Data
 		if (should_send) {
-			// Ignore if there's no change in value
-			// const bool change_in_value  = (last_sent_batt_volts.cell1_mv != batt_volts.cell1_mv)
-			// 						or (last_sent_batt_volts.cell2_mv != batt_volts.cell2_mv);
-			// if (change_in_value) {
-			// 	send_battery_voltage(batt_volts.cell1_mv, batt_volts.cell2_mv);
-			// 	last_sent_batt_volts = batt_volts;
-			// }
 			send_battery_voltage(batt_volts.cell1_mv, batt_volts.cell2_mv);
-			last_sent_batt_volts = batt_volts;
 		}
 
 		_delay_ms(20);
