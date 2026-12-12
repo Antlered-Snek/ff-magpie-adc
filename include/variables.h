@@ -12,11 +12,14 @@ const int BATT_1S_PIN	= A2;
 const int BATT_2S_PIN	= A3;
 const int SEND_PIN		= PB1;
 const int BIT_DELAY = 104;		// 9600 Baud => 104us/bit
-// Set these to the measured resistor values in ohms (top: supply to ADC, bottom: ADC to GND).
-constexpr uint32_t CELL1_DIVIDER_TOP_OHMS = 46500UL;
-constexpr uint32_t CELL1_DIVIDER_BOTTOM_OHMS = 87500UL;
-constexpr uint32_t PACK_DIVIDER_TOP_OHMS = 97500UL;
-constexpr uint32_t PACK_DIVIDER_BOTTOM_OHMS = 43700UL;
+
+// Voltage Divider Configs
+constexpr uint32_t CELL1_DIVIDER_TOP_OHMS	 = 46500UL;
+constexpr uint32_t CELL1_DIVIDER_BOTTOM_OHMS = 97700UL;
+constexpr uint32_t PACK_DIVIDER_TOP_OHMS	 = 97500UL;
+constexpr uint32_t PACK_DIVIDER_BOTTOM_OHMS  = 46300UL;
+
+
 // The scale factor assumes the ADC reference (VCC) is 3.3 V.
 constexpr uint16_t CELL1_MV_PER_COUNT_X1024 =
 	(3300ULL * (CELL1_DIVIDER_TOP_OHMS + CELL1_DIVIDER_BOTTOM_OHMS) * 1024
@@ -39,6 +42,7 @@ extern Moving_Average_uint16_5 raw1_readings;
 extern Moving_Average_uint16_5 raw2_readings;
 
 // Other
+extern volatile uint8_t boot_mcusr;
 extern volatile uint8_t tick_counter;
 extern volatile bool initiate_data_send;
 

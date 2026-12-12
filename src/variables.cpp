@@ -1,6 +1,7 @@
 #include "variables.h"
 #include <Arduino.h>
 
+volatile uint8_t boot_mcusr = 0;
 volatile uint8_t tick_counter = 0;
 volatile bool initiate_data_send = true;
 

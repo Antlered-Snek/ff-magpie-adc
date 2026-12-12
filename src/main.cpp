@@ -12,7 +12,6 @@ void setup() {
 	TCCR0B = (1 << CS02) | (1 << CS00);     // 1024 prescaler
 	TIMSK0 = (1 << OCIE0A);                 // Enable timer compare interrupt
 	TIFR0  = (1 << OCF0A);                  // Enable Output Compare A Match Flag
-	sei();	// Enable interrupts
 
 	// Initialize ADC
 	ADMUX  = 0;    // Use VCC as the ADC reference
@@ -22,19 +21,30 @@ void setup() {
 	// Digital Output
 	DDRB = (1 << SEND_PIN);
 	PORTB |= (1 << SEND_PIN);	// UART idle state
+
+	// One-shot cold-boot pulse on SEND_PIN right after pin is configured
+	PORTB &= ~(1 << SEND_PIN);	// Pull LOW
+	_delay_ms(2);
+	PORTB |= (1 << SEND_PIN);	// Return to UART idle (HIGH)
+
+	sei();	// Enable interrupts
 }
 
 void first_reading() {
 	// Reading ADC
-		uint16_t raw1 = adc_read(BATT_1S_PIN);
-		uint16_t raw2 = adc_read(BATT_2S_PIN);
+	uint16_t raw1 = adc_read(BATT_1S_PIN);
+	uint16_t raw2 = adc_read(BATT_2S_PIN);
 	
-		raw1_readings.insert_values(raw1);
-		raw2_readings.insert_values(raw2);
+	raw1_readings.insert_values(raw1);
+	raw2_readings.insert_values(raw2);
 
 }
 
 int main() {
+	// Capture reset cause immediately at entry, then clear MCUSR
+	boot_mcusr = MCUSR;
+	MCUSR = 0;
+
 	setup();
 	first_reading();
 
